@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Hóa Học 12 - Cuối Kỳ 1 (NH 2026-2027)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            color: #1f2937;
+        }
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.96); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            50% { box-shadow: 0 0 18px 4px rgba(245, 158, 11, 0.5); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        .streak-active {
+            animation: pulseGlow 1.5s infinite;
+        }
+        /* Quizizz-style 3D Option Buttons */
+        .option-btn {
+            transition: all 0.15s ease;
+            border-bottom-width: 4px;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+        /* Tab pill active */
+        .mode-tab.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4338ca;
+            box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.45);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.08); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="confirmReturnHome()">
+            <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-lg">
+                <i data-lucide="flask-conical" class="w-5 h-5 text-cyan-300"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-tight tracking-tight">Hóa Học 12 Quiz</h1>
+                <p class="text-[11px] text-indigo-200 font-medium">Ôn tập Cuối kỳ 1 • NH 2026–2027</p>
+            </div>
+        </div>
+
+        <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 transition flex items-center gap-1.5 text-sm font-medium" title="Bật/Tắt âm thanh">
+            <i id="soundIcon" data-lucide="volume-2" class="w-5 h-5"></i>
+            <span class="hidden sm:inline" id="soundText">Âm thanh: Bật</span>
+        </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-4 flex flex-col justify-center">
+
+        <!-- ================= 1. START SCREEN ================= -->
+        <section id="startScreen" class="bg-white rounded-3xl shadow-2xl p-6 sm:p-9 animate-pop-in border border-white/50">
+            <div class="text-center mb-6">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs uppercase tracking-wider mb-3">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Đề Cương Ôn Tập Hóa Học 12
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 tracking-tight mb-2">
+                    Kiểm Tra <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-600">Cuối Kỳ 1</span>
+                </h2>
+                <p class="text-gray-500 text-sm sm:text-base max-w-xl mx-auto">
+                    Chọn 1 trong 3 phần thi bên dưới để bắt đầu luyện tập với cơ chế tính điểm tốc độ, chuỗi đúng (Streak) và làm lại câu sai.
+                </p>
+            </div>
+
+            <!-- 3 Part Tabs -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <button type="button" id="tabBtn-mcq" onclick="selectPart('mcq')" class="mode-tab active p-4 rounded-2xl border-2 border-gray-200 text-left transition-all flex flex-col gap-1 hover:border-indigo-400">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-xs font-extrabold uppercase tracking-wider opacity-80">Phần I</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/20 border border-current/20">70 câu</span>
+                    </div>
+                    <div class="font-extrabold text-base leading-snug">Nhiều Lựa Chọn</div>
+                    <div class="text-xs opacity-80">Amine, Polymer, Pin điện...</div>
+                </button>
+
+                <button type="button" id="tabBtn-tf" onclick="selectPart('tf')" class="mode-tab p-4 rounded-2xl border-2 border-gray-200 text-left transition-all flex flex-col gap-1 hover:border-indigo-400 text-gray-800 bg-gray-50">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-xs font-extrabold uppercase tracking-wider opacity-75">Phần II</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">12 câu</span>
+                    </div>
+                    <div class="font-extrabold text-base leading-snug">Đúng – Sai</div>
+                    <div class="text-xs opacity-75">Mỗi câu 4 mệnh đề a, b, c, d</div>
+                </button>
+
+                <button type="button" id="tabBtn-short" onclick="selectPart('short')" class="mode-tab p-4 rounded-2xl border-2 border-gray-200 text-left transition-all flex flex-col gap-1 hover:border-indigo-400 text-gray-800 bg-gray-50">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-xs font-extrabold uppercase tracking-wider opacity-75">Phần III</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-100 text-cyan-800">20 câu</span>
+                    </div>
+                    <div class="font-extrabold text-base leading-snug">Trả Lời Ngắn</div>
+                    <div class="text-xs opacity-75">Tự nhập kết quả số</div>
+                </button>
+            </div>
+
+            <!-- Options Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                <label class="cursor-pointer group">
+                    <input type="checkbox" id="shuffleQuestions" class="peer sr-only">
+                    <div class="p-3.5 rounded-2xl border-2 border-gray-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 transition-all flex items-center gap-3 hover:border-indigo-300">
+                        <div class="w-10 h-10 rounded-xl bg-gray-100 group-hover:bg-indigo-100 flex items-center justify-center text-gray-600 shrink-0">
+                            <i data-lucide="shuffle" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-bold text-sm text-gray-900">Xáo trộn câu hỏi</div>
+                            <div class="text-xs text-gray-500">Đảo ngẫu nhiên thứ tự câu</div>
+                        </div>
+                    </div>
+                </label>
+
+                <label id="shuffleOptionsWrap" class="cursor-pointer group">
+                    <input type="checkbox" id="shuffleOptions" class="peer sr-only">
+                    <div class="p-3.5 rounded-2xl border-2 border-gray-200 peer-checked:border-cyan-600 peer-checked:bg-cyan-50 transition-all flex items-center gap-3 hover:border-cyan-300">
+                        <div class="w-10 h-10 rounded-xl bg-gray-100 group-hover:bg-cyan-100 flex items-center justify-center text-gray-600 shrink-0">
+                            <i data-lucide="list-ordered" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-bold text-sm text-gray-900">Xáo trộn đáp án</div>
+                            <div class="text-xs text-gray-500">Đảo vị trí A, B, C, D (Phần I)</div>
+                        </div>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Auto Advance Toggle -->
+            <div id="autoNextWrap" class="flex items-center justify-between bg-gray-50 px-4 py-3 rounded-2xl border border-gray-200 mb-6">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="fast-forward" class="w-5 h-5 text-indigo-600"></i>
+                    <div>
+                        <div class="font-semibold text-sm text-gray-800">Tự động chuyển câu</div>
+                        <div class="text-xs text-gray-500">Áp dụng cho Phần I sau khi chọn 1.3 giây</div>
+                    </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="autoNextToggle" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                </label>
+            </div>
+
+            <!-- Start Button -->
+            <button onclick="startQuiz(false)" class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 hover:from-indigo-700 hover:to-cyan-700 text-white font-extrabold text-lg shadow-xl shadow-indigo-500/30 border-b-4 border-indigo-900 active:translate-y-0.5 active:border-b-2 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+                <span id="startBtnText">BẮT ĐẦU PHẦN I (70 CÂU)</span>
+            </button>
+
+            <!-- Shortcut Hints -->
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-400 font-medium">
+                <span class="flex items-center gap-1.5"><kbd class="px-2 py-0.5 rounded bg-gray-100 border border-gray-300 text-gray-600 font-bold">1-4</kbd> / <kbd class="px-2 py-0.5 rounded bg-gray-100 border border-gray-300 text-gray-600 font-bold">A-D</kbd> Chọn đáp án</span>
+                <span class="flex items-center gap-1.5"><kbd class="px-2 py-0.5 rounded bg-gray-100 border border-gray-300 text-gray-600 font-bold">Enter</kbd> Kiểm tra / Câu tiếp theo</span>
+            </div>
+        </section>
+
+
+        <!-- ================= 2. QUIZ SCREEN ================= -->
+        <section id="quizScreen" class="hidden flex-col gap-4">
+            <!-- HUD -->
+            <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 text-white flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="px-3.5 py-1.5 rounded-xl bg-white/20 font-extrabold text-sm sm:text-base tracking-wide">
+                        Câu <span id="currentQNum">1</span>/<span id="totalQNum">70</span>
+                    </div>
+                    <span id="partBadge" class="px-2.5 py-1 rounded-lg bg-cyan-400 text-cyan-950 font-bold text-xs uppercase tracking-wider">Phần I</span>
+                    <span id="reviewModeBadge" class="hidden px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 font-bold text-xs uppercase tracking-wider">Ôn câu sai</span>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div id="streakContainer" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 border border-white/10 transition-all">
+                        <i data-lucide="flame" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+                        <span class="font-bold text-sm" id="streakCount">0</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/90 shadow-lg shadow-emerald-900/20">
+                        <i data-lucide="trophy" class="w-4 h-4 text-yellow-200"></i>
+                        <span class="font-extrabold text-sm sm:text-base" id="scoreCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden backdrop-blur-sm">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-300 to-amber-300 transition-all duration-300 ease-out rounded-full" style="width: 0%;"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="questionCard" class="bg-white rounded-3xl shadow-2xl p-5 sm:p-8 animate-pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                            Câu gốc #<span id="originalQId">1</span>
+                        </span>
+                        <span id="topicBadge" class="hidden text-xs font-semibold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-full"></span>
+                    </div>
+                    <span class="text-xs font-bold text-gray-500 flex items-center gap-1 bg-gray-100 px-2.5 py-1 rounded-full">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> <span id="questionTime">0.0s</span>
+                    </span>
+                </div>
+
+                <!-- Question Text -->
+                <h3 id="questionText" class="text-base sm:text-xl font-bold text-gray-900 leading-relaxed mb-4 whitespace-pre-line"></h3>
+
+                <!-- Optional Table Container (for Part III Q6, Q7) -->
+                <div id="questionTable" class="hidden mb-5 overflow-x-auto rounded-2xl border border-gray-200"></div>
+
+                <!-- Optional Note -->
+                <div id="questionNote" class="hidden mb-5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex items-start gap-2">
+                    <i data-lucide="info" class="w-4 h-4 mt-0.5 shrink-0 text-amber-600"></i>
+                    <span id="questionNoteText"></span>
+                </div>
+
+                <!-- 1. MCQ Options Area -->
+                <div id="mcqContainer" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+
+                <!-- 2. True/False Container -->
+                <div id="tfContainer" class="hidden space-y-3"></div>
+                <div id="tfActions" class="hidden mt-5">
+                    <button id="checkTfBtn" onclick="checkTrueFalse()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:border-gray-400 text-white font-extrabold text-base border-b-4 border-indigo-800 active:translate-y-0.5 active:border-b-2 transition flex items-center justify-center gap-2">
+                        <i data-lucide="check-square" class="w-5 h-5"></i>
+                        <span>KIỂM TRA ĐÁP ÁN</span>
+                    </button>
+                </div>
+
+                <!-- 3. Short Answer Container -->
+                <div id="shortContainer" class="hidden">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input id="shortInput" type="text" inputmode="decimal" placeholder="Nhập đáp án số (vd: 4 hoặc 0,48 hoặc -0,40)" class="flex-1 px-4 py-3.5 rounded-2xl border-2 border-gray-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none font-bold text-lg text-gray-900 transition" onkeydown="handleShortKey(event)">
+                        <button id="checkShortBtn" onclick="checkShortAnswer()" class="px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base border-b-4 border-indigo-800 active:translate-y-0.5 active:border-b-2 transition flex items-center justify-center gap-2 shrink-0">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                            <span>Kiểm tra</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">Mẹo: Chấp nhận cả dấu phẩy (<code>,</code>) và dấu chấm (<code>.</code>) cho số thập phân.</p>
+                </div>
+
+                <!-- Feedback Banner -->
+                <div id="feedbackBanner" class="hidden mt-6 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 transition-all">
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <div id="feedbackIconBox" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+                            <i id="feedbackIcon" data-lucide="check" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <div>
+                            <div id="feedbackTitle" class="font-extrabold text-base sm:text-lg">Chính xác!</div>
+                            <div id="feedbackSubtitle" class="text-xs sm:text-sm font-medium opacity-90"></div>
+                        </div>
+                    </div>
+                    <button id="nextQuestionBtn" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-sm bg-gray-900 hover:bg-gray-800 text-white shadow-lg flex items-center justify-center gap-2 transition shrink-0">
+                        <span>Câu tiếp theo</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= 3. RESULT SCREEN ================= -->
+        <section id="resultScreen" class="hidden bg-white rounded-3xl shadow-2xl p-6 sm:p-9 animate-pop-in">
+            <div class="text-center mb-7">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-amber-300 to-orange-500 flex items-center justify-center shadow-xl shadow-orange-500/30">
+                    <i data-lucide="award" class="w-10 h-10 text-white"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-1">Hoàn Thành <span id="resPartName">Phần I</span>!</h2>
+                <p id="resultMessage" class="text-gray-500 text-sm sm:text-base"></p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 text-center">
+                    <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">Điểm số</div>
+                    <div id="resScore" class="text-2xl sm:text-3xl font-extrabold text-indigo-900">0</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-center">
+                    <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1">Tỉ lệ đúng</div>
+                    <div id="resAccuracy" class="text-2xl sm:text-3xl font-extrabold text-emerald-900">0%</div>
+                </div>
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-center">
+                    <div class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">Đúng / Tổng</div>
+                    <div id="resRatio" class="text-2xl sm:text-3xl font-extrabold text-blue-900">0/0</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4 text-center">
+                    <div class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">Chuỗi cao nhất</div>
+                    <div id="resBestStreak" class="text-2xl sm:text-3xl font-extrabold text-amber-900">0</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 mb-7">
+                <button id="retryWrongBtn" onclick="startQuiz(true)" class="hidden flex-1 py-3.5 px-5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-lg shadow-rose-500/30 border-b-4 border-rose-800 transition flex items-center justify-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                    <span>Làm lại câu sai (<span id="wrongCountBadge">0</span>)</span>
+                </button>
+                <button onclick="startQuiz(false)" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-700 hover:to-cyan-700 text-white font-bold shadow-lg shadow-indigo-500/30 border-b-4 border-indigo-900 transition flex items-center justify-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    <span>Làm lại phần này</span>
+                </button>
+                <button onclick="goHome()" class="py-3.5 px-5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold border border-gray-200 transition flex items-center justify-center gap-2">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Chọn phần khác</span>
+                </button>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="border-t border-gray-200 pt-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <h3 class="font-extrabold text-lg text-gray-900">Chi tiết bài làm</h3>
+                    <div class="flex bg-gray-100 p-1 rounded-xl w-fit">
+                        <button onclick="filterSummary('all')" id="tabAll" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-900 shadow-sm transition">Tất cả</button>
+                        <button onclick="filterSummary('wrong')" id="tabWrong" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-500 hover:text-rose-600 transition">Câu sai</button>
+                        <button onclick="filterSummary('correct')" id="tabCorrect" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-500 hover:text-emerald-600 transition">Câu đúng</button>
+                    </div>
+                </div>
+                <div id="summaryList" class="space-y-3 max-h-[450px] overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-pop-in">
+            <h4 class="font-extrabold text-lg text-gray-900 mb-2">Quay về trang chủ?</h4>
+            <p class="text-sm text-gray-500 mb-6">Tiến trình làm bài hiện tại của bạn sẽ không được lưu lại.</p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition">Ở lại</button>
+                <button onclick="goHome()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           DATA: HÓA HỌC 12 - CUỐI KỲ 1 (NH 2026-2027)
+           ========================================================================= */
+
+        // ---------- PHẦN I: 70 CÂU TRẮC NGHIỆM NHIỀU LỰA CHỌN ----------
+        const MCQ_QUESTIONS = [
+            // AMINE
+            { id: 1, topic: "Amine", question: "Chất nào sau đây là amine no, đơn chức, mạch hở?", options: ["CH3N.", "CH4N.", "CH5N.", "C2H5N."], correct: 2 },
+            { id: 2, topic: "Amine", question: "Aniline tác dụng với (HNO2 + HCl) ở 0 – 5°C tạo muối diazonium:\nC6H5NH2 + HONO + HCl → X + 2H2O\nChất X có công thức là", options: ["[C6H5N2]+Cl-.", "[C6H5NH2]+Cl-.", "[C6H5NH3]+Cl-.", "[C6H5N2H]+Cl-."], correct: 0 },
+            { id: 3, topic: "Amine", question: "Mùi tanh của cá là do hỗn hợp một số amine, nhiều nhất là trimethylamine (một amine bậc III) và một số chất khác gây nên. Công thức của trimethylamine là", options: ["C2H5NH2.", "CH3NH2.", "(CH3)3N.", "(CH3)2NH."], correct: 2 },
+            { id: 4, topic: "Amine", question: "Chất nào sau đây là arylamine (với C6H5– là gốc phenyl)?", options: ["C6H5–NH2.", "C2H5NH2.", "C6H5–CH2–CH2–CH3.", "(CH3)3N."], correct: 0 },
+            { id: 5, topic: "Amine", question: "Amine nào sau đây là amine bậc hai?", options: ["CH3CH2CH2NH2.", "CH3CH(NH2)CH3.", "CH3NHCH2CH3.", "(CH3)3N."], correct: 2 },
+            { id: 6, topic: "Amine", question: "Trong phản ứng với nước bromine, aniline thể hiện loại phản ứng nào sau đây?", options: ["Phản ứng cộng halogen vào nhóm –NH2.", "Phản ứng thế hydrogen của nhóm –NH2.", "Phản ứng cộng hợp halogen vào vòng benzene.", "Phản ứng thế hydrogen trên vòng benzene."], correct: 3 },
+            { id: 7, topic: "Amine", question: "Cho methylamine tác dụng với dung dịch hydrochloric acid, sản phẩm muối thu được là", options: ["CH3NH3Cl.", "CH3NH2Cl.", "(CH3)2NH2Cl.", "CH3NH4Cl."], correct: 0 },
+            { id: 8, topic: "Amine", question: "Hợp chất (công thức ảnh bị ẩn trong file gốc) có tên thay thế là", options: ["N-methylethanamine.", "dimethylamine.", "N-ethylmethanamine.", "diethylamine."], correct: 0, note: "Ghi chú: Công thức cấu tạo dạng ảnh bị ẩn trong file gốc. Theo đáp án chuẩn, chất là CH3–NH–C2H5 (N-methylethanamine)." },
+            { id: 9, topic: "Amine", question: "Để rửa sạch ống nghiệm dính aniline, người ta nên tráng ống nghiệm bằng dung dịch nào trước khi rửa lại bằng nước?", options: ["Dung dịch NaOH loãng.", "Dung dịch HCl loãng.", "Dung dịch NaCl bão hòa.", "Dung dịch Na2CO3."], correct: 1 },
+            { id: 10, topic: "Amine", question: "Dung dịch chất nào sau đây làm quỳ tím chuyển sang màu xanh?", options: ["Aniline.", "Methylamine.", "Glycine.", "Glutamic acid."], correct: 1 },
+
+            // AMINO ACID - PEPTIDE
+            { id: 11, topic: "Amino acid – Peptide", question: "Amino acid là hợp chất hữu cơ tạp chức, trong phân tử chứa đồng thời hai nhóm chức là", options: ["nhóm amino (-NH2) và nhóm hydroxy (-OH).", "nhóm carboxyl (-COOH) và nhóm amino (-NH2).", "nhóm carboxyl (-COOH) và nhóm carbonyl (>C=O).", "nhóm ester (-COO-) và nhóm amino (-NH2)."], correct: 1 },
+            { id: 12, topic: "Amino acid – Peptide", question: "Glutamic acid có công thức cấu tạo thu gọn là", options: ["NH2-CH2COOH.", "H2N[CH2]4CH(NH2)-COOH.", "HOOC(CH2)2CH(NH2)COOH.", "H2NCH(CH3)COOH."], correct: 2 },
+            { id: 13, topic: "Amino acid – Peptide", question: "Amino acid thiết yếu là các amino acid?", options: ["Có thể được tổng hợp bởi cơ thể con người.", "Phải được lấy thông qua chế độ ăn uống.", "Không cần thiết cho sức khoẻ con người.", "Chỉ được tìm thấy trong thực phẩm có nguồn gốc thực vật."], correct: 1 },
+            { id: 14, topic: "Amino acid – Peptide", question: "Tính chất hóa học đặc trưng của amino acid thể hiện qua khả năng phản ứng với cả acid mạnh và base mạnh được gọi là", options: ["tính acid yếu.", "tính base yếu.", "tính lưỡng tính.", "tính oxi hóa – khử."], correct: 2 },
+            { id: 15, topic: "Amino acid – Peptide", question: "Chất rắn không màu, dễ tan trong nước, kết tinh ở điều kiện thường là", options: ["C6H5NH2.", "H2NCH2COOH.", "CH3NH2.", "C2H5OH."], correct: 1 },
+            { id: 16, topic: "Amino acid – Peptide", question: "Peptide bị thủy phân hoàn toàn nhờ xúc tác thích hợp tạo thành các?", options: ["alcohol.", "α–amino acid.", "amine.", "aldehyde."], correct: 1 },
+            { id: 17, topic: "Amino acid – Peptide", question: "Aminoacetic acid (H2NCH2COOH) tác dụng được với dung dịch nào sau đây?", options: ["NaCl.", "Na2SO4.", "HCl.", "NaNO3."], correct: 2 },
+            { id: 18, topic: "Amino acid – Peptide", question: "Dung dịch chất nào sau đây làm quỳ tím chuyển thành màu hồng?", options: ["α-aminoglutaric acid.", "α,ε-diaminocaproic acid.", "α-aminopropionic acid.", "Aminoacetic acid."], correct: 0 },
+            { id: 19, topic: "Amino acid – Peptide", question: "Chất có phản ứng màu biuret là", options: ["Tinh bột.", "Glucose.", "Tetrapeptide.", "Chất béo."], correct: 2 },
+            { id: 20, topic: "Amino acid – Peptide", question: "Liên kết peptide là liên kết -CO-NH- được hình thành giữa", options: ["nhóm -COOH của phân tử này với nhóm -NH2 của phân tử kia.", "hai nhóm amino của hai phân tử amino acid.", "nhóm -COOH và nhóm -NH2 của hai đơn vị α-amino acid.", "hai phân tử protein bất kì trong tế bào sống."], correct: 2 },
+            { id: 21, topic: "Amino acid – Peptide", question: "Số liên kết peptide có trong một phân tử tripeptide mạch hở là", options: ["1.", "2.", "3.", "4."], correct: 1 },
+
+            // PROTEIN
+            { id: 22, topic: "Protein", question: "Dưới tác dụng của các enzyme thích hợp, protein bị thủy phân thành ...(1)..., cuối cùng thành …(2)...", options: ["(1) phân tử protein nhỏ hơn; (2) amino acid.", "(1) chuỗi polypeptide; (2) hỗn hợp các α-amino acid.", "(1) chuỗi polypeptide; (2) amino acid.", "(1) amino acid; (2) chuỗi polypeptide."], correct: 1 },
+            { id: 23, topic: "Protein", question: "Khi nấu món canh làm từ thịt cua, tôm, tép có nhiều mảng thịt đóng rắn lại. Hiện tượng trên gây ra bởi tính chất nào sau đây?", options: ["Sự đông tụ protein bởi sự thay đổi pH.", "Sự đông tụ protein bởi nhiệt độ.", "Kết tủa carbonate của các chất khoáng có trong vỏ.", "Sự thuỷ phân protein bởi nhiệt độ."], correct: 1 },
+            { id: 24, topic: "Protein", question: "Phát biểu nào sau đây sai khi nói về enzyme?", options: ["Phần lớn enzyme là những protein xúc tác cho các phản ứng hóa học và sinh hóa.", "Enzyme có tính chọn lọc cao, mỗi enzyme chỉ xúc tác cho một hoặc một số phản ứng nhất định.", "Enzyme có nhiều ứng dụng trong công nghệ sinh học, công nghệ thực phẩm, công nghệ dược phẩm.", "Tốc độ phản ứng có xúc tác enzyme thường chậm hơn nhiều lần so với xúc tác hóa học."], correct: 3 },
+            { id: 25, topic: "Protein", question: "Protein không tham gia loại phản ứng nào dưới đây?", options: ["Phản ứng thuỷ phân.", "Phản ứng màu với Cu(OH)2.", "Phản ứng màu với HNO3.", "Phản ứng khử thành alcohol."], correct: 3 },
+            { id: 26, topic: "Protein", question: "Tính chất hoá học chung của peptide và protein là", options: ["phản ứng màu biuret.", "phản ứng thuỷ phân.", "phản ứng trùng ngưng.", "phản ứng trùng hợp."], correct: 1 },
+            { id: 27, topic: "Protein", question: "Khi nhỏ acid HNO3 đậm đặc vào dung dịch lòng trắng trứng đun nóng hỗn hợp thấy xuất hiện: …(1)… Cho copper(II) hydroxide vào dung dịch lòng trắng trứng thấy màu …(2)... xuất hiện?", options: ["(1) chất rắn màu vàng, (2) xanh.", "(1) chất rắn màu xanh, (2) vàng.", "(1) chất rắn màu trắng, (2) tím.", "(1) chất rắn màu vàng, (2) tím."], correct: 3 },
+            { id: 28, topic: "Protein", question: "Các enzyme chỉ tồn tại và hoạt động ở môi trường gần trung tính và nhiệt độ tương đối thấp. Khi đóng vai trò là chất xúc tác trong các quá trình sinh hóa, các enzyme không có đặc điểm nào sau đây?", options: ["Có tính chọn lọc cao.", "Làm tăng tốc độ của các quá trình sinh hoá.", "Có tác dụng tốt ở nhiệt độ cao hoặc môi trường acid mạnh.", "Chỉ hoạt động trong điều kiện nhiệt độ phù hợp."], correct: 2 },
+            { id: 29, topic: "Protein", question: "Phát biểu nào sau đây là sai?", options: ["Vắt chanh vào một cốc sữa, ta thấy hiện tượng đông tụ protein xuất hiện.", "Phân tử protein được cấu tạo từ một hay nhiều chuỗi polypeptide.", "Khi cho Cu(OH)2/OH– vào dung dịch lòng trắng trứng, ta thấy có phức chất màu tím.", "Protein rất ít tan trong nước lạnh nhưng lại dễ tan trong nước nóng."], correct: 3 },
+            { id: 30, topic: "Protein", question: "Phát biểu nào sau đây sai?", options: ["Protein là một trong những nguồn thức ăn chính bổ sung các amino acid thiết yếu và năng lượng cho cơ thể.", "Trứng muối (thường dùng làm bánh) là sản phẩm của quá trình đông tụ protein albumin có trong lòng trắng trứng.", "Các protein dạng hình sợi hoặc hình cầu đều không tan được trong nước.", "Thành phần nguyên tố của protein đơn giản gồm carbon, hydrogen, oxygen và nitrogen."], correct: 2 },
+            { id: 31, topic: "Protein", question: "Protein nào sau đây có dạng hình cầu và tan được trong nước tạo dung dịch keo?", options: ["Fibroin của tơ tằm, mạng nhện.", "Collagen (có ở da, sụn).", "Myosin (có ở cơ bắp).", "Hemoglobin (có ở máu)."], correct: 3 },
+
+            // ĐẠI CƯƠNG POLYMER
+            { id: 32, topic: "Đại cương Polymer", question: "Polymer là những hợp chất có phân tử khối rất lớn do nhiều đơn vị nhỏ liên kết với nhau tạo nên. Các đơn vị nhỏ đó được gọi là gì?", options: ["Phân tử khối.", "Mắt xích.", "Đoạn mạch.", "Hệ số trùng hợp."], correct: 1 },
+            { id: 33, topic: "Đại cương Polymer", question: "Phát biểu nào sai khi nói về tính chất vật lí của polymer?", options: ["Ở điều kiện thường, polymer là chất rắn, không bay hơi.", "Polymer có nhiệt độ nóng chảy xác định.", "Polymer không tan trong nước nhưng tan được trong một số dung môi thích hợp.", "Polymer có thể dùng làm vật liệu polymer như nhựa, cao su, tơ, vật liệu composite, keo dán,…"], correct: 1 },
+            { id: 34, topic: "Đại cương Polymer", question: "Polymer nào sau đây chỉ được tạo thành từ hai nguyên tố C và H?", options: ["Poly(phenol formaldehyde).", "Poly(methyl methacrylate).", "Polybuta-1,3-diene.", "Nylon-6,6."], correct: 2 },
+            { id: 35, topic: "Đại cương Polymer", question: "Polymer nào sau đây có dạng phân nhánh?", options: ["Poly(vinyl chloride).", "Amylopectin.", "Polyethylene.", "Poly(methyl methacrylate)."], correct: 1 },
+            { id: 36, topic: "Đại cương Polymer", question: "Polymer nào sau đây thuộc loại polymer bán tổng hợp?", options: ["Tơ visco.", "Poly(vinyl chloride).", "Polyethylene.", "Cellulose."], correct: 0 },
+            { id: 37, topic: "Đại cương Polymer", question: "Polymer nào sau đây được điều chế bằng phản ứng trùng ngưng?", options: ["Poly(vinyl chloride).", "Polyethylene.", "Poly(hexamethylene adipamide).", "Polybuta-1,3-diene."], correct: 2 },
+            { id: 38, topic: "Đại cương Polymer", question: "Loại polymer nào sau đây được tổng hợp từ một loại monomer?", options: ["Cao su buna-S.", "Nylon-6,6.", "Capron.", "PET."], correct: 2 },
+            { id: 39, topic: "Đại cương Polymer", question: "Loại polymer nào sau đây có chứa nguyên tố nitrogen?", options: ["Polystyrene.", "Poly(vinyl chloride).", "Polyisoprene.", "Nylon-6,6."], correct: 3 },
+
+            // CHẤT DẺO
+            { id: 40, topic: "Chất dẻo & Composite", question: "Tên gọi của polymer có công thức (–CH2–CH(Cl)–)n là", options: ["Polyacrylonitrile.", "Poly(vinyl chloride).", "Cao su buna-N.", "Tinh bột."], correct: 1, note: "Công thức từ hình gốc là (–CH2–CH(Cl)–)n." },
+            { id: 41, topic: "Chất dẻo & Composite", question: "Tên gọi của polymer có công thức cho dưới đây là (hình ảnh công thức bị ẩn trong file gốc)", options: ["poly(phenol formaldehyde).", "poly(ethylene terephthalate).", "poly(buta-1,3-diene styrene).", "polystyrene."], correct: 0, note: "Ghi chú: Hình ảnh công thức bị ẩn trong file gốc. Đáp án chuẩn theo tài liệu là A." },
+            { id: 42, topic: "Chất dẻo & Composite", question: "Chất dẻo là vật liệu polymer có tính chất đặc trưng là", options: ["tính đàn hồi cao khi kéo dãn.", "tính dẻo (bị biến dạng khi chịu tác dụng của nhiệt/lực và giữ nguyên biến dạng khi thôi tác dụng).", "khả năng kéo thành sợi dài mảnh và dai bền.", "khả năng kết dính bề mặt hai vật liệu rắn chắc."], correct: 1 },
+            { id: 43, topic: "Chất dẻo & Composite", question: "Vật liệu nền của vật liệu composite có thể là", options: ["bột silica.", "bột gỗ.", "nhựa PP.", "sợi cellulose."], correct: 2 },
+            { id: 44, topic: "Chất dẻo & Composite", question: "Phát biểu nào sau đây là sai về chất dẻo?", options: ["Chất dẻo là những vật liệu polymer có tính chất bị biến dạng khi chịu tác dụng của nhiệt độ hoặc áp lực bên ngoài và vẫn giữ nguyên sự biến dạng đó khi thôi tác dụng.", "Thành phần chính của chất dẻo là polymer, ngoài ra người ta còn cho thêm vào chất dẻo những chất phụ gia như chất hoá dẻo, chất độn, chất màu, chất ổn định,…", "Tất cả chất dẻo đều được tổng hợp từ phản ứng trùng hợp.", "Các polymer sau đều là chất dẻo: Polyethylene, polypropylene, polystyrene, poly(phenol formaldehyde)."], correct: 2 },
+            { id: 45, topic: "Chất dẻo & Composite", question: "Các động vật ăn cỏ như trâu, bò, dê, cừu,... có thể chuyển hoá cellulose trong thức ăn thành glucose bằng enzyme cellulase. Phản ứng này thuộc loại phản ứng nào sau đây?", options: ["Cắt mạch polymer.", "Giữ nguyên mạch polymer.", "Tăng mạch polymer.", "Trùng ngưng."], correct: 0 },
+            { id: 46, topic: "Chất dẻo & Composite", question: "Vật liệu cốt có vai trò đảm bảo cho composite có được các đặc tính cơ học cần thiết. Chất nào sau đây được dùng làm vật liệu cốt?", options: ["Nhựa PE.", "Nhựa PET.", "Hạt kim loại.", "Nhựa PPF."], correct: 2 },
+
+            // TƠ - CAO SU - KEO DÁN
+            { id: 47, topic: "Tơ – Cao su – Keo dán", question: "Phát biểu nào sau đây là sai khi nói về tơ?", options: ["Tơ là loại vật liệu polymer hình sợi dài, mảnh với độ bền nhất định.", "Những loại polymer thuộc loại tơ này có cấu trúc phân nhánh, xếp song song với nhau.", "Tơ là nguyên liệu quan trọng trong ngành dệt may.", "Các polymer thuộc loại tơ tương đối bền với các dung môi thông thường, mềm, dai, không độc và có khả năng nhuộm màu."], correct: 1 },
+            { id: 48, topic: "Tơ – Cao su – Keo dán", question: "Keo dán epoxy là một loại keo dán tổng hợp rất thông dụng. Phát biểu nào sau đây là đúng?", options: ["Keo dán epoxy gồm hai thành phần: nhựa epoxy và chất đóng rắn.", "Keo dán epoxy không thể dán nhiều loại vật liệu như kim loại, gỗ, thủy tinh, chất dẻo.", "Keo dán epoxy chỉ là chất kết dính, không thể làm chất phủ bề mặt và chống thấm.", "Keo dán epoxy không có khả năng chống ăn mòn hóa học của các hóa chất như xăng dầu, các loại acid, kiềm, muối."], correct: 0 },
+            { id: 49, topic: "Tơ – Cao su – Keo dán", question: "Tơ nylon-6,6 thuộc loại tơ nào sau đây?", options: ["Tơ polyester.", "Tơ bán tổng hợp.", "Tơ thiên nhiên.", "Tơ tổng hợp."], correct: 3 },
+            { id: 50, topic: "Tơ – Cao su – Keo dán", question: "Phát biểu nào sau đây là đúng về cao su?", options: ["Cao su là những vật liệu polymer có tính chất bị biến dạng khi chịu tác dụng của lực bên ngoài và vẫn giữ nguyên sự biến dạng đó khi thôi tác dụng.", "Cao su là những vật liệu polymer có tính chất bị biến dạng khi chịu tác dụng của lực bên ngoài và trở lại trạng thái ban đầu khi lực thôi tác dụng.", "Cao su là những vật liệu polymer có tính chất bị biến dạng khi chịu tác dụng của lực bên ngoài và biến đổi sang dạng khác khi thôi tác dụng.", "Cao su là những vật liệu polymer không bị biến dạng khi chịu tác dụng của lực bên ngoài."], correct: 1 },
+            { id: 51, topic: "Tơ – Cao su – Keo dán", question: "Để giảm thiểu tác hại của rác thải nhựa đối với môi trường sinh thái, giải pháp nào sau đây không phù hợp?", options: ["Phân loại rác thải nhựa tại nguồn và tăng cường tái chế, tái sử dụng.", "Sử dụng các loại túi sinh học tự hủy làm từ tinh bột hoặc PLA.", "Thu gom và đốt cháy lộ thiên toàn bộ rác thải nhựa ngoài không khí.", "Hạn chế tối đa sử dụng đồ nhựa dùng một lần."], correct: 2 },
+            { id: 52, topic: "Tơ – Cao su – Keo dán", question: "Tên gọi của polymer có công thức cho dưới đây là (hình ảnh công thức bị ẩn trong file gốc)", options: ["Poly(hexamethylene adipamide) (nylon-6,6).", "Polycaproamide (nylon-6).", "Polyacrylonitrile (nitron).", "Polyenantoamide (nylon-7)."], correct: 0, note: "Ghi chú: Hình ảnh công thức bị ẩn trong file gốc. Đáp án chuẩn theo tài liệu là A." },
+            { id: 53, topic: "Tơ – Cao su – Keo dán", question: "Tơ nitron dai, bền với nhiệt, giữ nhiệt tốt, thường được dùng để dệt vải và may quần áo ấm. Trùng hợp chất nào sau đây tạo thành polymer dùng để sản xuất tơ nitron?", options: ["CH2=CH–CN (acrylonitrile)", "Phương án B (công thức ảnh bị ẩn)", "Phương án C (công thức ảnh bị ẩn)", "Phương án D (công thức ảnh bị ẩn)"], correct: 0, note: "Ghi chú: Các phương án dạng ảnh bị ẩn trong file gốc. Đáp án đúng là A (acrylonitrile: CH2=CH–CN)." },
+            { id: 54, topic: "Tơ – Cao su – Keo dán", question: "Keo dán nào chứa thành phần chính là polymer dưới đây? (hình ảnh công thức bị ẩn trong file gốc)", options: ["Keo epoxy.", "Nhựa vá săm.", "Keo dán urea-formaldehyde.", "Keo dán PVA."], correct: 2, note: "Ghi chú: Hình ảnh công thức bị ẩn trong file gốc. Đáp án chuẩn theo tài liệu là C." },
+            { id: 55, topic: "Tơ – Cao su – Keo dán", question: "Loại polymer nào sau đây dễ bị thuỷ phân trong môi trường kiềm?", options: ["PE.", "Cao su buna.", "PS.", "Nylon-6,6."], correct: 3 },
+            { id: 56, topic: "Tơ – Cao su – Keo dán", question: "Charles Goodyear khám phá ra phương pháp kết hợp giữa nguyên tố S (sulfur) với cao su để tạo ra một loại cao su có cấu trúc dạng mạch không gian, tăng tính bền cơ học. Loại cao su này có tên là", options: ["cao su buna-S.", "cao su buna-N.", "cao su buna.", "cao su lưu hóa."], correct: 3 },
+            { id: 57, topic: "Tơ – Cao su – Keo dán", question: "Poly(ethylene terephthalate) (PET) được điều chế bằng phản ứng giữa terephthalic acid với chất nào sau đây?", options: ["Ethylene.", "Ethylene glycol.", "Glycerol.", "Ethyl alcohol."], correct: 1 },
+
+            // CHƯƠNG 5: PIN ĐIỆN
+            { id: 58, topic: "Pin điện", question: "Kí hiệu cặp oxi hoá − khử ứng với quá trình khử: Fe3+ + 1e ⇌ Fe2+ là", options: ["Fe3+/Fe2+.", "Fe2+/Fe.", "Fe3+/Fe.", "Fe2+/Fe3+."], correct: 0 },
+            { id: 59, topic: "Pin điện", question: "Đối với điện cực hydrogen chuẩn, áp suất khí hydrogen được hấp phụ trên lá Pt và nồng độ ion H+ trong dung dịch chất điện li lần lượt là", options: ["1 atm và 1 M.", "1 mmHg và 0,1 M.", "1 N/m2 và 0,1 M.", "1 bar và 1 M."], correct: 3 },
+            { id: 60, topic: "Pin điện", question: "Cho thế điện cực chuẩn: E°(Fe2+/Fe) = -0,44 V; E°(Cu2+/Cu) = +0,34 V; E°(Ag+/Ag) = +0,80 V. Cation có tính oxi hóa mạnh nhất là", options: ["Fe2+.", "Cu2+.", "Ag+.", "Fe."], correct: 2 },
+            { id: 61, topic: "Pin điện", question: "Phát biểu nào sau đây là đúng khi nói về pin Galvani?", options: ["Anode là điện cực dương.", "Cathode là điện cực âm.", "Ở điện cực âm xảy ra quá trình oxi hoá.", "Dòng electron di chuyển từ cathode sang anode."], correct: 2 },
+            { id: 62, topic: "Pin điện", question: "Trong quá trình hoạt động của pin điện Zn − Cu, dòng electron di chuyển từ?", options: ["cực zinc (Zn) sang cực copper (Cu).", "cực bên phải sang cực bên trái.", "cathode sang anode.", "cực dương sang cực âm."], correct: 0 },
+            { id: 63, topic: "Pin điện", question: "Cho phản ứng hoá học: Cu + 2Ag+ → Cu2+ + 2Ag.\nPhát biểu nào sau đây về phản ứng trên là đúng?", options: ["Ag+ khử Cu thành Cu2+.", "Cu2+ có tính oxi hoá mạnh hơn Ag+.", "Cu có tính khử yếu hơn Ag.", "Cu là chất khử, Ag+ là chất oxi hoá."], correct: 3 },
+            { id: 64, topic: "Pin điện", question: "Trong pin điện hoá, quá trình khử?", options: ["xảy ra ở cực âm.", "xảy ra ở cực dương.", "xảy ra ở cực âm và cực dương.", "không xảy ra ở cả cực âm và cực dương."], correct: 1 },
+            { id: 65, topic: "Pin điện", question: "Trong quá trình hoạt động của pin điện Ni − Cu, quá trình xảy ra ở anode là", options: ["Ni → Ni2+ + 2e.", "Cu → Cu2+ + 2e.", "Cu2+ + 2e → Cu.", "Ni2+ + 2e → Ni."], correct: 0 },
+
+            // VẬN DỤNG
+            { id: 66, topic: "Vận dụng", question: "Kim loại nào sau đây có khả năng phản ứng với dung dịch HCl 1M để giải phóng khí H2 ở điều kiện chuẩn?", options: ["Cu (E° = +0,34 V).", "Ag (E° = +0,80 V).", "Zn (E° = -0,76 V).", "Au (E° = +1,52 V)."], correct: 2 },
+            { id: 67, topic: "Vận dụng", question: "Cho các phát biểu về pin Galvani Cu – Ag gồm hai điện cực kim loại nhúng trong hai dung dịch muối tương ứng:\na) Anode là kim loại Cu, đóng vai trò điện cực âm của pin.\nb) Phản ứng hoá học diễn ra trong pin kèm theo sự giải phóng điện năng.\nc) Sức điện động chuẩn của pin Galvani có thể mang giá trị âm và không thay đổi theo thời gian.\nd) Dòng chạy qua cầu muối là dòng electron.\ne) Khi Cu(s) hoặc Ag+(aq) hết thì phản ứng trong pin sẽ ngừng lại.\nSố phát biểu đúng là", options: ["2.", "3.", "4.", "5."], correct: 1 },
+            { id: 68, topic: "Vận dụng", question: "Cho các phát biểu sau:\na) Phân tử lysine có một nguyên tử nitrogen.\nb) Protein rất ít tan trong nước lạnh nhưng lại dễ tan trong nước nóng.\nc) Aniline là chất lỏng tan nhiều trong nước.\nd) Phân tử Gly-Ala-Lys có ba nguyên tử oxygen và bốn nguyên tử nitrogen.\ne) Protein bị thủy phân nhờ xúc tác acid, base hoặc enzyme.\nSố phát biểu đúng là", options: ["3.", "1.", "4.", "2."], correct: 3 },
+            { id: 69, topic: "Vận dụng", question: "Cho các phát biểu sau:\na) Protein dạng hình cầu và dạng hình sợi tan tốt trong nước.\nb) Một trong những tính chất hoá học đặc trưng của protein là phản ứng thuỷ phân.\nc) Phản ứng của protein với nitric acid cho sản phẩm có màu tím.\nd) Khi đun nóng lòng trắng trứng sẽ xảy ra hiện tượng đông tụ.\ne) Trong cơ thể, enzyme đóng vai trò là chất xúc tác sinh học.\nSố phát biểu đúng là", options: ["4.", "3.", "5.", "2."], correct: 1 },
+            { id: 70, topic: "Vận dụng", question: "Cho các phát biểu sau:\na) Pin mặt trời biến đổi trực tiếp quang năng thành điện năng.\nb) Cao su tự nhiên tan được trong benzene, xăng,... nhưng không tan trong nước và một số dung môi hữu cơ như ethanol.\nc) Những kim loại có thế điện cực chuẩn âm đều khử được H+ thành H2 và phản ứng được với dung dịch HCl.\nd) Chất oxi hóa trong pin nhiên liệu thường là oxygen.\ne) Khi hoạt động, pin mặt trời gây mưa acid và làm Trái Đất nóng lên.\nSố phát biểu đúng là", options: ["4.", "3.", "5.", "2."], correct: 1 }
+        ];
+
+        // ---------- PHẦN II: 12 CÂU ĐÚNG - SAI (MỖI CÂU 4 Ý a, b, c, d) ----------
+        const TF_QUESTIONS = [
+            {
+                id: 1,
+                topic: "Thí nghiệm amine",
+                question: "Tiến hành thí nghiệm theo các bước sau:\nBước 1: Cho khoảng 1 mL dung dịch FeCl3 0,1 M vào ống nghiệm.\nBước 2: Thêm tiếp khoảng 3 mL dung dịch methylamine 0,1 M cho đến hết vào ống nghiệm.",
+                statements: [
+                    { key: "a", text: "Sản phẩm hữu cơ thu được ở bước 2 là methylammonium chloride.", answer: true },
+                    { key: "b", text: "Thí nghiệm trên chứng minh methylamine có tính khử.", answer: false },
+                    { key: "c", text: "Ở bước 2, khi nhỏ methylamine vào dung dịch iron(III) chloride, thấy xuất hiện kết tủa màu nâu đỏ.", answer: true },
+                    { key: "d", text: "Ở bước 2, nếu thay methylamine bằng ethylamine thì hiện tượng ở bước 2 tương tự.", answer: true }
+                ]
+            },
+            {
+                id: 2,
+                topic: "Thí nghiệm aniline",
+                question: "Aniline (C6H5NH2) có khối lượng riêng D = 1,02 g/mL. Tiến hành các thí nghiệm:\n- Thí nghiệm 1: Cho một lượng nhỏ aniline vào ống nghiệm chứa nước cất, lắc đều rồi để yên.\n- Thí nghiệm 2: Thêm tiếp dung dịch HCl loãng vào ống nghiệm ở thí nghiệm 1, lắc đều.\n- Thí nghiệm 3: Lấy ống nghiệm khác chứa dung dịch aniline trong ethanol, nhỏ từ từ nước bromine vào.",
+                statements: [
+                    { key: "a", text: "Ở thí nghiệm 1, aniline hầu như không tan trong nước lạnh, chìm xuống đáy ống nghiệm do có khối lượng riêng lớn hơn nước.", answer: true },
+                    { key: "b", text: "Ở thí nghiệm 2, chất lỏng trong ống nghiệm trở nên đồng nhất, trong suốt do aniline phản ứng với HCl tạo muối phenylammonium chloride tan tốt trong nước.", answer: true },
+                    { key: "c", text: "Nếu cho tiếp dung dịch NaOH vào ống nghiệm sau thí nghiệm 2 thì dung dịch lại bị vẩn đục do aniline được tái tạo.", answer: true },
+                    { key: "d", text: "Ở thí nghiệm 3, xuất hiện kết tủa màu trắng của 2,4,6-tribromoaniline do nhóm -NH2 định hướng thế dễ dàng vào các vị trí ortho và para của vòng benzene.", answer: true }
+                ]
+            },
+            {
+                id: 3,
+                topic: "Điện di amino acid",
+                question: "Cho dung dịch chứa hỗn hợp gồm Gly (pI = 6,0), Lys (pI = 9,7) và Glu (pI = 3,2). Tiến hành điện di hỗn hợp trên ở các giá trị pH khác nhau.",
+                statements: [
+                    { key: "a", text: "Điểm đẳng điện (pI) là giá trị pH của dung dịch mà tại đó nồng độ cation bằng nồng độ anion, phân tử amino acid không dịch chuyển trong điện trường.", answer: false },
+                    { key: "b", text: "Ở môi trường có pH = 1,0, cả ba amino acid đều nhận proton (H+) tạo thành cation mang điện tích dương và cùng di chuyển về phía cực âm (cathode).", answer: true },
+                    { key: "c", text: "Ở môi trường có pH = 6,0, Gly hầu như không dịch chuyển, Glu tích điện âm di chuyển về cực dương (anode), còn Lys tích điện dương di chuyển về cực âm (cathode).", answer: true },
+                    { key: "d", text: "Ở môi trường có pH = 11,0, Lysine nhận thêm proton và di chuyển về cực âm.", answer: false }
+                ]
+            },
+            {
+                id: 4,
+                topic: "Glutamic acid",
+                question: "Glutamic acid có cấu tạo: HOOC–CH2–CH2–CH(NH2)–COOH và có điểm đẳng điện pI = 3,2 (khi pH < pI tồn tại chủ yếu ở dạng cation; khi pH > pI tồn tại chủ yếu ở dạng anion).",
+                statements: [
+                    { key: "a", text: "Glutamic acid thuộc loại hợp chất hữu cơ tạp chức, trong phân tử chứa hai loại nhóm chức.", answer: true },
+                    { key: "b", text: "Tên thay thế của glutamic acid là 2–aminopentane–1,5–dioic acid.", answer: true },
+                    { key: "c", text: "Trong dung dịch pH = 3, glutamic acid tồn tại chủ yếu ở dạng anion.", answer: false },
+                    { key: "d", text: "Trong dung dịch pH = 6, có thể tách hỗn hợp gồm glutamic acid và lysine (pI = 9,7) bằng phương pháp điện di.", answer: true }
+                ]
+            },
+            {
+                id: 5,
+                topic: "Ephedrine",
+                question: "Ephedrine được sử dụng với hàm lượng nhất định trong thuốc điều trị cảm và dị ứng. Ephedrine hydrochloride được điều chế từ phản ứng của ephedrine với hydrochloric acid.",
+                note: "Ghi chú: Hình ảnh công thức cấu tạo của Ephedrine bị ẩn trong file .docx gốc.",
+                statements: [
+                    { key: "a", text: "Công thức phân tử của ephedrine là C10H15NO.", answer: true },
+                    { key: "b", text: "Ephedrine là hợp chất tạp chức, chứa đồng thời nhóm hydroxy (–OH) và nhóm amine bậc II.", answer: true },
+                    { key: "c", text: "Phần trăm khối lượng hydrogen trong ephedrine là 9,1% (làm tròn đến hàng phần mười).", answer: true },
+                    { key: "d", text: "Ephedrine hydrochloride được điều chế từ phản ứng của ephedrine với hydrochloric acid. Công thức phân tử của ephedrine hydrochloride là C10H17NOCl2.", answer: false }
+                ]
+            },
+            {
+                id: 6,
+                topic: "Vật liệu composite",
+                question: "Vật liệu composite polymer với các đặc tính ưu việt như nhẹ, bền với môi trường ăn mòn, độ dẫn nhiệt và dẫn điện thấp được sử dụng rộng rãi trong hàng không, xây dựng...",
+                statements: [
+                    { key: "a", text: "Sợi carbon được dùng làm vật liệu cốt trong composite do độ bền cao, nhẹ, kháng hoá chất, chịu được nhiệt độ cao và giãn nở nhiệt thấp.", answer: true },
+                    { key: "b", text: "Vật liệu nền là chất dẻo giúp các pha gián đoạn liên kết được với nhau để tạo một khối kết dính và thống nhất, giúp bảo vệ vật liệu cốt, ổn định màu sắc, giữ được độ dẻo dai.", answer: true },
+                    { key: "c", text: "Thành phần của các vật liệu composite gồm một vật liệu nền và một vật liệu cốt.", answer: false },
+                    { key: "d", text: "Vật liệu composite với cốt là bột gỗ được sử dụng làm ván lát sàn, cánh cửa, tấm ốp trong nội thất.", answer: true }
+                ]
+            },
+            {
+                id: 7,
+                topic: "Pin Zn – Cu",
+                question: "Ở 25°C và áp suất 1 bar, nhúng thanh Zn vào dung dịch ZnSO4 1M, thanh Cu vào dung dịch CuSO4 1M. Nối dây dẫn, lắp vôn kế và đóng kín mạch bằng cầu muối KNO3 bão hòa. Biết E°(Zn2+/Zn) = -0,762 V.",
+                statements: [
+                    { key: "a", text: "Tại cathode xảy ra quá trình oxi hoá: Cu → Cu2+ + 2e.", answer: false },
+                    { key: "b", text: "Khi pin hoạt động các electron theo dây dẫn di chuyển từ thanh Zn sang thanh Cu.", answer: true },
+                    { key: "c", text: "Trong quá trình pin hoạt động, anion NO3- di chuyển từ cầu muối vào cốc đựng dung dịch ZnSO4.", answer: true },
+                    { key: "d", text: "Thế điện cực chuẩn của Cu2+/Cu là 1,774 V.", answer: false }
+                ]
+            },
+            {
+                id: 8,
+                topic: "Pin Galvani Zn – Cu",
+                question: "Cho pin Galvani Zn - Cu hoạt động với phương trình hóa học:\nZn(s) + Cu2+(aq) → Cu(s) + Zn2+(aq)",
+                statements: [
+                    { key: "a", text: "Điện cực zinc (kẽm) là cực dương.", answer: false },
+                    { key: "b", text: "Ion Cu2+ có tính oxi hóa mạnh hơn Zn.", answer: true },
+                    { key: "c", text: "Sức điện động chuẩn của pin được tính bằng công thức E°pin = E°Cu2+/Cu - E°Zn2+/Zn.", answer: true },
+                    { key: "d", text: "Khi pin hoạt động thì khối lượng thanh kim loại đóng vai trò cực dương bị giảm dần.", answer: false }
+                ]
+            },
+            {
+                id: 9,
+                topic: "Phân tích amino acid",
+                question: "Kết quả phân tích nguyên tố của một amino acid X: %C = 40,449%; %H = 7,865%; %N = 15,730% (về khối lượng); còn lại là oxygen. Từ phổ khối lượng (MS), M(X) = 89 và pI khoảng 6.",
+                statements: [
+                    { key: "a", text: "Phần trăm khối lượng của oxygen trong X là 35,956%.", answer: true },
+                    { key: "b", text: "Công thức phân tử của X là C4H9O2N.", answer: false },
+                    { key: "c", text: "Có 2 α-amino acid đồng phân cấu tạo ứng với công thức phân tử của X.", answer: false },
+                    { key: "d", text: "Khi đặt dung dịch X (đã điều chỉnh đến pH khoảng 6,0) trong điện trường thì X sẽ di chuyển về cực âm.", answer: false }
+                ]
+            },
+            {
+                id: 10,
+                topic: "Phân tích amine",
+                question: "Kết quả phân tích nguyên tố chất X: %C = 65,75%; %H = 15,07% (về khối lượng); còn lại là nitrogen. Từ phổ khối lượng (MS), M(X) = 73. X phản ứng với HNO2 thu được khí nitrogen và hợp chất hữu cơ Y.",
+                statements: [
+                    { key: "a", text: "Phần trăm khối lượng của nitrogen trong X là 19,18%.", answer: true },
+                    { key: "b", text: "Số nguyên tử carbon trong một phân tử X là 4.", answer: true },
+                    { key: "c", text: "Có 8 đồng phân amine thỏa mãn tính chất của X.", answer: false },
+                    { key: "d", text: "Chất Y là một alcohol có cùng bậc với amine X.", answer: false }
+                ]
+            },
+            {
+                id: 11,
+                topic: "Tổng hợp Capron",
+                question: "Capron có tính dai, độ đàn hồi và độ bóng cao, ít thấm nước, được tổng hợp từ caprolactam bằng phản ứng mở vòng ở nhiệt độ cao.",
+                note: "Ghi chú: Hình ảnh phương trình phản ứng mở vòng caprolactam bị ẩn trong file gốc.",
+                statements: [
+                    { key: "a", text: "Trong phản ứng trên, các phân tử monomer bị mở vòng.", answer: true },
+                    { key: "b", text: "Capron thuộc loại polymer bán tổng hợp.", answer: false },
+                    { key: "c", text: "Vải làm từ tơ capron bền trong môi trường acid và base.", answer: false },
+                    { key: "d", text: "Một mắt xích của capron có phân tử khối là 113 amu.", answer: true }
+                ]
+            },
+            {
+                id: 12,
+                topic: "Thí nghiệm Protein",
+                question: "Tiến hành thí nghiệm:\nBước 1: Cho vào hai ống nghiệm (1) và (2), mỗi ống 2 mL dung dịch lòng trắng trứng.\nBước 2: Đun nóng ống nghiệm (1) trên ngọn lửa đèn cồn trong 2 – 3 phút.\nBước 3: Thêm vài giọt dung dịch HNO3 đặc vào ống nghiệm (2).",
+                statements: [
+                    { key: "a", text: "Ở bước 2, lòng trắng trứng bị đông tụ khi đun trên đèn cồn.", answer: true },
+                    { key: "b", text: "Ở bước 3, lòng trắng trứng tác dụng với dung dịch HNO3 đặc tạo thành hợp chất rắn có màu vàng. Phản ứng này gọi là phản ứng màu biuret.", answer: false },
+                    { key: "c", text: "Protein có thể bị đông tụ dưới tác dụng của nhiệt, acid, base hoặc ion kim loại nặng.", answer: true },
+                    { key: "d", text: "Ở bước 3, màu vàng của sản phẩm là do phản ứng nitro hóa vòng thơm có trong protein.", answer: true }
+                ]
+            }
+        ];
+
+        // ---------- PHẦN III: 20 CÂU TRẢ LỜI NGẮN ----------
+        const SHORT_QUESTIONS = [
+            { id: 1, topic: "Polymer", question: "Cho các polymer sau: polyethylene, poly(methyl methacrylate), poly(vinyl chloride), polyacrylonitrile, poly(urea-formaldehyde), nylon-6,6. Có bao nhiêu polymer được điều chế bằng phản ứng trùng hợp?", answer: "4" },
+            { id: 2, topic: "Polymer", question: "Cho các polymer: tinh bột; tơ acetate; capron; poly(phenol formaldehyde); polypropylene và nylon-6,6. Trong số các polymer trên, có bao nhiêu polymer tổng hợp?", answer: "4" },
+            { id: 3, topic: "Polymer", question: "Cho các polymer sau: tinh bột, cellulose, nylon-6,6, tơ tằm, polyethylene. Có bao nhiêu polymer bị thủy phân trong môi trường acid khi đun nóng?", answer: "4" },
+            { id: 4, topic: "Pin điện", question: "Lắp ráp pin điện hoá Sn − Cu ở điều kiện chuẩn. Sức điện động chuẩn của pin điện hoá trên là bao nhiêu Volt (V)? (Làm tròn kết quả đến hàng phần trăm).", answer: "0,48", note: "Ghi chú: Giá trị E°(Sn2+/Sn) và E°(Cu2+/Cu) bị ẩn do lỗi equation trong file gốc." },
+            { id: 5, topic: "Pin điện", question: "Hai cặp oxi hoá - khử Ni2+/Ni và Cd2+/Cd tạo thành pin có sức điện động chuẩn là 0,146 V. Phản ứng xảy ra trong pin: Cd + Ni2+ → Cd2+ + Ni. Thế điện cực chuẩn của cặp Cd2+/Cd có giá trị là bao nhiêu Volt (V)? (Làm tròn đến hàng phần trăm).", answer: "-0,40", note: "Ghi chú: Một số giá trị E° phụ ở câu dẫn bị ẩn trong file gốc." },
+            {
+                id: 6,
+                topic: "Pin điện",
+                question: "Trong các kim loại Cu, Ag, Fe và Ni. Số kim loại khử được ion H+ trong dung dịch HCl ở điều kiện chuẩn là bao nhiêu?",
+                table: {
+                    headers: ["Cặp oxi hoá – khử", "Cu2+/Cu", "Ag+/Ag", "Fe2+/Fe", "Ni2+/Ni"],
+                    rows: [["Thế điện cực chuẩn (V)", "+0,340", "+0,799", "–0,44", "–0,257"]]
+                },
+                answer: "2"
+            },
+            {
+                id: 7,
+                topic: "Pin điện",
+                question: "Trong các kim loại: Li, Ba, Na, Mg, Fe và Ni. Có bao nhiêu kim loại có tính khử mạnh hơn Zn?",
+                table: {
+                    headers: ["Cặp oxi hóa – khử", "Li+/Li", "Ba2+/Ba", "Na+/Na", "Mg2+/Mg", "Zn2+/Zn", "Fe2+/Fe", "Ni2+/Ni"],
+                    rows: [["E° (V)", "–3,04", "–2,906", "–2,713", "–2,356", "–0,762", "–0,44", "–0,257"]]
+                },
+                answer: "4"
+            },
+            { id: 8, topic: "Protein", question: "Cho một số protein sau: Keratin (có ở tóc, móng); collagen (có ở da, sụn); myosin (có ở cơ bắp); hemoglobin (có ở máu); albumin (có ở lòng trắng trứng); fibroin (có ở tơ nhện, tơ tằm). Có bao nhiêu protein tan được trong nước tạo dung dịch keo?", answer: "2" },
+            { id: 9, topic: "Polymer", question: "Cho 4 phản ứng polymer (hình ảnh phản ứng bị ẩn, phản ứng (3) là Cao su thiên nhiên → Cao su lưu hóa). Có bao nhiêu phản ứng thuộc loại phản ứng giảm mạch polymer?", answer: "1", note: "Ghi chú: Một số phương trình dạng ảnh trong file gốc bị ẩn. Đáp án chuẩn theo tài liệu là 1." },
+            { id: 10, topic: "Amino acid", question: "Cho các dung dịch sau: Aminoacetic acid, α-aminopropionic acid, α-aminoisovaleric acid, α,ε-diaminocaproic acid, α-aminoglutaric acid, aniline. Số dung dịch làm quỳ tím đổi màu là bao nhiêu?", answer: "2" },
+            { id: 11, topic: "Peptide", question: "Phân tử khối của tripeptide Gly-Ala-Val là bao nhiêu?", answer: "245" },
+            { id: 12, topic: "Peptide", question: "Peptide X có tên viết tắt là Gly-Ala-Gly-Val-Glu. Số nguyên tử oxygen trong X là bao nhiêu?", answer: "8" },
+            { id: 13, topic: "Peptide", question: "Có bao nhiêu liên kết peptide có trong phân tử peptide (công thức ảnh gồm 4 gốc α-amino acid)?", answer: "3", note: "Ghi chú: Hình ảnh công thức cấu tạo bị ẩn trong file gốc." },
+            { id: 14, topic: "Amino acid", question: "Cho 4 công thức cấu tạo (1), (2), (3), (4) trong hình gốc. Có bao nhiêu chất trong số các chất trên không phải là α–amino acid?", answer: "2", note: "Ghi chú: Hình ảnh 4 công thức cấu tạo bị ẩn trong file gốc." },
+            { id: 15, topic: "Polymer", question: "Phân tử khối của một đoạn mạch tơ nylon–6,6 là 56500 amu. Số lượng mắt xích trong đoạn mạch nylon–6,6 nêu trên là bao nhiêu?", answer: "250" },
+            { id: 16, topic: "Tính toán Polymer", question: "Một hộp chỉ khâu CARELON 7/0 chứa 12 sợi chỉ nylon-6, mỗi sợi nặng 0,1664 gam. Tơ nylon-6 được tổng hợp từ ε-amino caproic acid với hiệu suất 80%. Khối lượng ε-amino caproic acid cần dùng để sản xuất 2 triệu hộp chỉ là bao nhiêu kg? (Làm tròn đến hàng đơn vị).", answer: "5787" },
+            { id: 17, topic: "Peptide", question: "Thủy phân không hoàn toàn một tetrapeptide X (mạch hở) thu được dipeptide Ala-Gly; Gly-Ala và tripeptide Gly-Ala-Val. Phân tử khối của X có giá trị bằng bao nhiêu?", answer: "316" },
+            { id: 18, topic: "Tính toán Polymer", question: "Trong công nghiệp, điều chế cao su buna từ khí ethylene theo sơ đồ 3 giai đoạn (H = 65%, 50%, 70%). Tính thể tích ethylene (ở 25°C, 1 bar) cần lấy để điều chế 1 tấn cao su buna? (Làm tròn đến hàng đơn vị).", answer: "4036", note: "Ghi chú: Một số ký hiệu/đơn vị m3 và nhiệt độ trong file gốc bị ẩn ảnh." },
+            { id: 19, topic: "Tính toán Polymer", question: "Điều chế PVC từ ethylene theo sơ đồ: Ethylene → 1,2-dichloroethane → vinyl chloride → PVC với hiệu suất tương ứng 50%, 65% và 60%. Tính số kg PVC thu được khi dùng 1 000 m3 khí ethylene (ở 25°C và 1 bar). (Làm tròn đến hàng đơn vị).", answer: "492" },
+            { id: 20, topic: "Tính toán Polymer", question: "Trong công nghiệp, caprolactam được điều chế từ cyclohexanone với hiệu suất trung bình cả quá trình là 60%. Để sản xuất 10 tấn caprolactam, cần sử dụng bao nhiêu tấn cyclohexanone? (Làm tròn đến hàng phần mười).", answer: "14,5" }
+        ];
+
+        /* =========================================================================
+           STATE MANAGEMENT
+           ========================================================================= */
+        let selectedPart = 'mcq'; // 'mcq' | 'tf' | 'short'
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        let isReviewMode = false;
+        let userHistory = [];
+        let wrongQuestionsList = [];
+
+        // True/False temporary selections for current question {0: true/false, ...}
+        let tfSelections = {};
+
+        let questionStartTime = 0;
+        let timerInterval = null;
+        let autoNextTimeout = null;
+
+        const OPTION_COLORS = [
+            { base: "bg-sky-50 border-sky-200 hover:bg-sky-100 hover:border-sky-400 text-sky-950", badge: "bg-sky-500 text-white" },
+            { base: "bg-emerald-50 border-emerald-200 hover:bg-emerald-100 hover:border-emerald-400 text-emerald-950", badge: "bg-emerald-500 text-white" },
+            { base: "bg-amber-50 border-amber-200 hover:bg-amber-100 hover:border-amber-400 text-amber-950", badge: "bg-amber-500 text-white" },
+            { base: "bg-fuchsia-50 border-fuchsia-200 hover:bg-fuchsia-100 hover:border-fuchsia-400 text-fuchsia-950", badge: "bg-fuchsia-500 text-white" }
+        ];
+        const LETTERS = ["A", "B", "C", "D"];
+        const PART_LABELS = {
+            mcq: { name: "Phần I", count: 70 },
+            tf: { name: "Phần II", count: 12 },
+            short: { name: "Phần III", count: 20 }
+        };
+
+        /* =========================================================================
+           AUDIO (Web Audio API)
+           ========================================================================= */
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    osc.frequency.setValueAtTime(783.99, now + 0.16);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(now); osc.stop(now + 0.45);
+                } else if (type === 'wrong') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(now); osc.stop(now + 0.35);
+                } else if (type === 'finish') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.12, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.7 + idx * 0.08);
+                        osc.connect(gain); gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.08); osc.stop(now + 0.75 + idx * 0.08);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+            document.getElementById('soundText').textContent = soundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+            lucide.createIcons();
+        }
+
+        /* =========================================================================
+           START SCREEN & NAVIGATION
+           ========================================================================= */
+        function selectPart(part) {
+            selectedPart = part;
+            ['mcq', 'tf', 'short'].forEach(p => {
+                const btn = document.getElementById(`tabBtn-${p}`);
+                if (p === part) {
+                    btn.classList.add('active');
+                    btn.classList.remove('text-gray-800', 'bg-gray-50');
+                } else {
+                    btn.classList.remove('active');
+                    btn.classList.add('text-gray-800', 'bg-gray-50');
+                }
+            });
+
+            const info = PART_LABELS[part];
+            document.getElementById('startBtnText').textContent = `BẮT ĐẦU ${info.name.toUpperCase()} (${info.count} CÂU)`;
+
+            // Toggle MCQ-specific options
+            const showMcqOpts = part === 'mcq';
+            document.getElementById('shuffleOptionsWrap').style.opacity = showMcqOpts ? '1' : '0.45';
+            document.getElementById('autoNextWrap').style.display = showMcqOpts ? 'flex' : 'none';
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function showScreen(screenId) {
+            ['startScreen', 'quizScreen', 'resultScreen'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    if (id === 'quizScreen') el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    if (id === 'quizScreen') el.classList.remove('flex');
+                }
+            });
+        }
+
+        function confirmReturnHome() {
+            if (!document.getElementById('quizScreen').classList.contains('hidden')) {
+                document.getElementById('confirmModal').classList.remove('hidden');
+            } else {
+                goHome();
+            }
+        }
+        function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); }
+        function goHome() {
+            clearInterval(timerInterval);
+            clearTimeout(autoNextTimeout);
+            closeConfirmModal();
+            showScreen('startScreen');
+        }
+
+        /* =========================================================================
+           START QUIZ
+           ========================================================================= */
+        function getSourceByPart(part) {
+            if (part === 'mcq') return MCQ_QUESTIONS;
+            if (part === 'tf') return TF_QUESTIONS;
+            return SHORT_QUESTIONS;
+        }
+
+        function startQuiz(onlyWrong = false) {
+            initAudio();
+            clearTimeout(autoNextTimeout);
+            clearInterval(timerInterval);
+
+            isReviewMode = onlyWrong;
+            const doShuffleQ = document.getElementById('shuffleQuestions').checked;
+            const doShuffleOpt = document.getElementById('shuffleOptions').checked && selectedPart === 'mcq';
+
+            let source = onlyWrong ? wrongQuestionsList : getSourceByPart(selectedPart);
+            if (!source || source.length === 0) source = getSourceByPart(selectedPart);
+
+            let prepared = source.map(q => {
+                if (selectedPart === 'mcq') {
+                    const opts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+                    return { ...q, displayOptions: doShuffleOpt ? shuffleArray(opts) : opts };
+                }
+                return { ...q };
+            });
+
+            if (doShuffleQ) prepared = shuffleArray(prepared);
+
+            activeQuestions = prepared;
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            bestStreak = 0;
+            correctCount = 0;
+            userHistory = [];
+
+            document.getElementById('totalQNum').textContent = activeQuestions.length;
+            document.getElementById('partBadge').textContent = PART_LABELS[selectedPart].name;
+            document.getElementById('scoreCount').textContent = '0';
+            document.getElementById('streakCount').textContent = '0';
+            document.getElementById('streakContainer').classList.remove('streak-active', 'bg-amber-500/30', 'border-amber-400');
+            document.getElementById('reviewModeBadge').classList.toggle('hidden', !isReviewMode);
+
+            showScreen('quizScreen');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            tfSelections = {};
+            clearTimeout(autoNextTimeout);
+            clearInterval(timerInterval);
+
+            const q = activeQuestions[currentIndex];
+            document.getElementById('currentQNum').textContent = currentIndex + 1;
+            document.getElementById('originalQId').textContent = q.id;
+            document.getElementById('questionText').textContent = q.question;
+
+            const topicBadge = document.getElementById('topicBadge');
+            if (q.topic) {
+                topicBadge.textContent = q.topic;
+                topicBadge.classList.remove('hidden');
+            } else {
+                topicBadge.classList.add('hidden');
+            }
+
+            // Progress bar
+            document.getElementById('progressBar').style.width = `${(currentIndex / activeQuestions.length) * 100}%`;
+
+            // Table (if any)
+            const tableEl = document.getElementById('questionTable');
+            if (q.table) {
+                let html = `<table class="w-full text-xs sm:text-sm text-center border-collapse">`;
+                html += `<thead class="bg-indigo-50 text-indigo-900 font-bold"><tr>`;
+                q.table.headers.forEach(h => html += `<th class="px-3 py-2 border border-gray-200 whitespace-nowrap">${h}</th>`);
+                html += `</tr></thead><tbody class="bg-white font-semibold text-gray-800">`;
+                q.table.rows.forEach(row => {
+                    html += `<tr>`;
+                    row.forEach((cell, ci) => html += `<td class="px-3 py-2 border border-gray-200 whitespace-nowrap ${ci === 0 ? 'bg-gray-50 font-bold text-gray-700' : ''}">${cell}</td>`);
+                    html += `</tr>`;
+                });
+                html += `</tbody></table>`;
+                tableEl.innerHTML = html;
+                tableEl.classList.remove('hidden');
+            } else {
+                tableEl.classList.add('hidden');
+            }
+
+            // Note (if any)
+            const noteEl = document.getElementById('questionNote');
+            if (q.note) {
+                document.getElementById('questionNoteText').textContent = q.note;
+                noteEl.classList.remove('hidden');
+            } else {
+                noteEl.classList.add('hidden');
+            }
+
+            // Animation reset
+            const card = document.getElementById('questionCard');
+            card.classList.remove('animate-pop-in', 'animate-shake');
+            void card.offsetWidth;
+            card.classList.add('animate-pop-in');
+
+            // Hide all answer containers first
+            document.getElementById('mcqContainer').classList.add('hidden');
+            document.getElementById('tfContainer').classList.add('hidden');
+            document.getElementById('tfActions').classList.add('hidden');
+            document.getElementById('shortContainer').classList.add('hidden');
+            document.getElementById('feedbackBanner').classList.add('hidden');
+
+            if (selectedPart === 'mcq') renderMcqOptions(q);
+            else if (selectedPart === 'tf') renderTfOptions(q);
+            else renderShortInput(q);
+
+            // Start timer
+            questionStartTime = Date.now();
+            document.getElementById('questionTime').textContent = '0.0s';
+            timerInterval = setInterval(() => {
+                document.getElementById('questionTime').textContent = `${((Date.now() - questionStartTime) / 1000).toFixed(1)}s`;
+            }, 100);
+
+            lucide.createIcons();
+        }
+
+        /* =========================================================================
+           PART I: MCQ
+           ========================================================================= */
+        function renderMcqOptions(q) {
+            const container = document.getElementById('mcqContainer');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+
+            q.displayOptions.forEach((opt, idx) => {
+                const color = OPTION_COLORS[idx % OPTION_COLORS.length];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `opt-btn-${idx}`;
+                btn.className = `option-btn w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3 shadow-sm cursor-pointer ${color.base}`;
+                btn.onclick = () => selectMcqOption(idx);
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg ${color.badge} font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">${LETTERS[idx]}</span>
+                    <span class="font-medium text-sm sm:text-base leading-snug flex-1">${opt.text}</span>
+                    <span class="status-icon hidden shrink-0 mt-0.5"></span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectMcqOption(chosenIdx) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timerInterval);
+
+            const q = activeQuestions[currentIndex];
+            const elapsedSec = (Date.now() - questionStartTime) / 1000;
+            const chosenOpt = q.displayOptions[chosenIdx];
+            const isCorrect = chosenOpt.isCorrect;
+            const correctIdx = q.displayOptions.findIndex(o => o.isCorrect);
+
+            const earnedPoints = handleScoreAndStreak(isCorrect, elapsedSec);
+
+            userHistory.push({
+                q,
+                isCorrect,
+                chosenSummary: chosenOpt.text,
+                correctSummary: q.displayOptions[correctIdx].text,
+                timeTaken: elapsedSec.toFixed(1),
+                points: earnedPoints
+            });
+
+            q.displayOptions.forEach((opt, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                btn.disabled = true;
+                const iconBox = btn.querySelector('.status-icon');
+                if (idx === correctIdx) {
+                    btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3 shadow-md bg-emerald-500 border-emerald-700 text-white";
+                    btn.querySelector('span').className = "w-8 h-8 rounded-lg bg-white text-emerald-700 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5";
+                    iconBox.innerHTML = `<i data-lucide="check-circle-2" class="w-6 h-6 text-white"></i>`;
+                    iconBox.classList.remove('hidden');
+                } else if (idx === chosenIdx && !isCorrect) {
+                    btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3 shadow-md bg-rose-500 border-rose-700 text-white";
+                    btn.querySelector('span').className = "w-8 h-8 rounded-lg bg-white text-rose-700 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5";
+                    iconBox.innerHTML = `<i data-lucide="x-circle" class="w-6 h-6 text-white"></i>`;
+                    iconBox.classList.remove('hidden');
+                } else {
+                    btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3 opacity-45 bg-gray-100 border-gray-200 text-gray-500";
+                }
+            });
+
+            showFeedbackBanner(isCorrect, earnedPoints, elapsedSec, isCorrect ? null : "Đáp án đúng đã được tô xanh.");
+
+            if (document.getElementById('autoNextToggle').checked) {
+                autoNextTimeout = setTimeout(() => nextQuestion(), 1300);
+            }
+        }
+
+        /* =========================================================================
+           PART II: TRUE / FALSE
+           ========================================================================= */
+        function renderTfOptions(q) {
+            const container = document.getElementById('tfContainer');
+            const actions = document.getElementById('tfActions');
+            const checkBtn = document.getElementById('checkTfBtn');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+            actions.classList.remove('hidden');
+            checkBtn.disabled = true;
+
+            q.statements.forEach((st, idx) => {
+                const row = document.createElement('div');
+                row.id = `tf-row-${idx}`;
+                row.className = "p-3.5 sm:p-4 rounded-2xl border-2 border-gray-200 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition";
+                row.innerHTML = `
+                    <div class="flex items-start gap-2.5 flex-1">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">${st.key}</span>
+                        <span class="text-sm sm:text-base font-medium text-gray-800 leading-snug">${st.text}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="tf-btn-${idx}-true" onclick="pickTf(${idx}, true)" class="flex-1 sm:flex-none px-4 py-2 rounded-xl border-2 border-gray-300 bg-white text-gray-700 font-bold text-sm hover:border-emerald-500 hover:text-emerald-700 transition">Đúng</button>
+                        <button type="button" id="tf-btn-${idx}-false" onclick="pickTf(${idx}, false)" class="flex-1 sm:flex-none px-4 py-2 rounded-xl border-2 border-gray-300 bg-white text-gray-700 font-bold text-sm hover:border-rose-500 hover:text-rose-700 transition">Sai</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function pickTf(idx, val) {
+            if (isAnswered) return;
+            tfSelections[idx] = val;
+
+            const tBtn = document.getElementById(`tf-btn-${idx}-true`);
+            const fBtn = document.getElementById(`tf-btn-${idx}-false`);
+
+            if (val === true) {
+                tBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-xl border-2 border-emerald-600 bg-emerald-500 text-white font-bold text-sm shadow-sm transition";
+                fBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-xl border-2 border-gray-300 bg-white text-gray-500 font-bold text-sm transition";
+            } else {
+                fBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-xl border-2 border-rose-600 bg-rose-500 text-white font-bold text-sm shadow-sm transition";
+                tBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-xl border-2 border-gray-300 bg-white text-gray-500 font-bold text-sm transition";
+            }
+
+            const q = activeQuestions[currentIndex];
+            document.getElementById('checkTfBtn').disabled = Object.keys(tfSelections).length < q.statements.length;
+        }
+
+        function checkTrueFalse() {
+            if (isAnswered) return;
+            const q = activeQuestions[currentIndex];
+            if (Object.keys(tfSelections).length < q.statements.length) return;
+
+            isAnswered = true;
+            clearInterval(timerInterval);
+            document.getElementById('tfActions').classList.add('hidden');
+
+            const elapsedSec = (Date.now() - questionStartTime) / 1000;
+            let rightCount = 0;
+
+            const chosenArr = [];
+            const correctArr = [];
+
+            q.statements.forEach((st, idx) => {
+                const userVal = tfSelections[idx];
+                const ok = userVal === st.answer;
+                if (ok) rightCount++;
+
+                chosenArr.push(`${st.key}-${userVal ? 'Đ' : 'S'}`);
+                correctArr.push(`${st.key}-${st.answer ? 'Đ' : 'S'}`);
+
+                const row = document.getElementById(`tf-row-${idx}`);
+                document.getElementById(`tf-btn-${idx}-true`).disabled = true;
+                document.getElementById(`tf-btn-${idx}-false`).disabled = true;
+
+                if (ok) {
+                    row.className = "p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition";
+                } else {
+                    row.className = "p-3.5 sm:p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition";
+                }
+            });
+
+            const allCorrect = rightCount === q.statements.length;
+            const earnedPoints = handleScoreAndStreak(allCorrect, elapsedSec, rightCount * 150);
+
+            userHistory.push({
+                q,
+                isCorrect: allCorrect,
+                chosenSummary: chosenArr.join(', '),
+                correctSummary: correctArr.join(', '),
+                timeTaken: elapsedSec.toFixed(1),
+                points: earnedPoints
+            });
+
+            showFeedbackBanner(
+                allCorrect,
+                earnedPoints,
+                elapsedSec,
+                allCorrect ? "Xuất sắc! Bạn đúng cả 4/4 ý." : `Đúng ${rightCount}/4 ý. Đáp án chuẩn: ${correctArr.join(' | ')}`
+            );
+        }
+
+        /* =========================================================================
+           PART III: SHORT ANSWER
+           ========================================================================= */
+        function renderShortInput(q) {
+            const container = document.getElementById('shortContainer');
+            const input = document.getElementById('shortInput');
+            const btn = document.getElementById('checkShortBtn');
+            container.classList.remove('hidden');
+            input.value = '';
+            input.disabled = false;
+            btn.disabled = false;
+            btn.classList.remove('opacity-50');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function handleShortKey(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!isAnswered) checkShortAnswer();
+                else nextQuestion();
+            }
+        }
+
+        function normalizeNumber(str) {
+            return String(str || '').trim().replace(/\s+/g, '').replace(',', '.');
+        }
+
+        function checkShortAnswer() {
+            if (isAnswered) return;
+            const input = document.getElementById('shortInput');
+            const rawVal = input.value.trim();
+            if (!rawVal) {
+                input.focus();
+                return;
+            }
+
+            isAnswered = true;
+            clearInterval(timerInterval);
+            input.disabled = true;
+            const btn = document.getElementById('checkShortBtn');
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+
+            const q = activeQuestions[currentIndex];
+            const elapsedSec = (Date.now() - questionStartTime) / 1000;
+
+            const userNumStr = normalizeNumber(rawVal);
+            const targetNumStr = normalizeNumber(q.answer);
+            const isCorrect = (userNumStr === targetNumStr) || (
+                !isNaN(Number(userNumStr)) && !isNaN(Number(targetNumStr)) &&
+                Math.abs(Number(userNumStr) - Number(targetNumStr)) < 1e-6
+            );
+
+            const earnedPoints = handleScoreAndStreak(isCorrect, elapsedSec);
+
+            userHistory.push({
+                q,
+                isCorrect,
+                chosenSummary: rawVal,
+                correctSummary: q.answer,
+                timeTaken: elapsedSec.toFixed(1),
+                points: earnedPoints
+            });
+
+            showFeedbackBanner(
+                isCorrect,
+                earnedPoints,
+                elapsedSec,
+                isCorrect ? `Đáp án chính xác: ${q.answer}` : `Bạn nhập: ${rawVal} • Đáp án đúng: ${q.answer}`
+            );
+        }
+
+        /* =========================================================================
+           SHARED SCORING, FEEDBACK & NEXT
+           ========================================================================= */
+        function handleScoreAndStreak(isCorrect, elapsedSec, partialBase = 0) {
+            let earned = 0;
+            if (isCorrect) {
+                correctCount++;
+                streak++;
+                if (streak > bestStreak) bestStreak = streak;
+                const speedBonus = Math.max(0, Math.round(400 - elapsedSec * 20));
+                const streakBonus = Math.min(streak - 1, 5) * 50;
+                earned = 600 + speedBonus + streakBonus;
+                score += earned;
+                playSound('correct');
+            } else {
+                streak = 0;
+                if (partialBase > 0) {
+                    earned = partialBase;
+                    score += earned;
+                }
+                playSound('wrong');
+                document.getElementById('questionCard').classList.add('animate-shake');
+            }
+
+            document.getElementById('scoreCount').textContent = score.toLocaleString('vi-VN');
+            document.getElementById('streakCount').textContent = streak;
+            const sEl = document.getElementById('streakContainer');
+            if (streak >= 3) sEl.classList.add('streak-active', 'bg-amber-500/30', 'border-amber-400');
+            else sEl.classList.remove('streak-active', 'bg-amber-500/30', 'border-amber-400');
+
+            return earned;
+        }
+
+        function showFeedbackBanner(isCorrect, earnedPoints, elapsedSec, customSub) {
+            const banner = document.getElementById('feedbackBanner');
+            const fIconBox = document.getElementById('feedbackIconBox');
+            const fIcon = document.getElementById('feedbackIcon');
+            const fTitle = document.getElementById('feedbackTitle');
+            const fSub = document.getElementById('feedbackSubtitle');
+
+            banner.className = `mt-6 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 transition-all border ${
+                isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'
+            }`;
+            fIconBox.className = `w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isCorrect ? 'bg-emerald-500' : 'bg-rose-500'}`;
+            fIcon.setAttribute('data-lucide', isCorrect ? 'check' : 'x');
+            fTitle.textContent = isCorrect ? (streak >= 3 ? `Tuyệt vời! Chuỗi ${streak} câu đúng 🔥` : "Chính xác!") : "Chưa chính xác!";
+            fSub.textContent = customSub || `+${earnedPoints} điểm (${elapsedSec.toFixed(1)} giây)`;
+
+            document.getElementById('nextQuestionBtn').querySelector('span').textContent =
+                currentIndex === activeQuestions.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo';
+
+            lucide.createIcons();
+        }
+
+        function nextQuestion() {
+            clearTimeout(autoNextTimeout);
+            if (!isAnswered) return;
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        /* =========================================================================
+           RESULTS & SUMMARY
+           ========================================================================= */
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            clearTimeout(autoNextTimeout);
+            document.getElementById('progressBar').style.width = '100%';
+            playSound('finish');
+
+            const total = activeQuestions.length;
+            const accuracy = Math.round((correctCount / total) * 100);
+
+            document.getElementById('resPartName').textContent = PART_LABELS[selectedPart].name;
+            document.getElementById('resScore').textContent = score.toLocaleString('vi-VN');
+            document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('resRatio').textContent = `${correctCount}/${total}`;
+            document.getElementById('resBestStreak').textContent = bestStreak;
+
+            const msgEl = document.getElementById('resultMessage');
+            if (accuracy === 100) msgEl.textContent = "Xuất sắc tuyệt đối! Bạn đã làm chủ toàn bộ phần này 🎉";
+            else if (accuracy >= 85) msgEl.textContent = "Rất tốt! Bạn đã sẵn sàng cho bài thi Hóa học 12.";
+            else if (accuracy >= 65) msgEl.textContent = "Khá ổn! Hãy ôn lại các câu làm sai để bứt phá điểm cao nhé.";
+            else msgEl.textContent = "Cố gắng lên! Bấm 'Làm lại câu sai' để ghi nhớ nhanh hơn.";
+
+            const src = getSourceByPart(selectedPart);
+            wrongQuestionsList = userHistory.filter(h => !h.isCorrect).map(h => src.find(item => item.id === h.q.id));
+
+            const retryBtn = document.getElementById('retryWrongBtn');
+            if (wrongQuestionsList.length > 0) {
+                retryBtn.classList.remove('hidden');
+                document.getElementById('wrongCountBadge').textContent = wrongQuestionsList.length;
+            } else {
+                retryBtn.classList.add('hidden');
+            }
+
+            filterSummary('all');
+            showScreen('resultScreen');
+            lucide.createIcons();
+        }
+
+        function filterSummary(mode) {
+            const tabs = { all: 'tabAll', wrong: 'tabWrong', correct: 'tabCorrect' };
+            Object.entries(tabs).forEach(([k, id]) => {
+                document.getElementById(id).className = k === mode
+                    ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-900 shadow-sm transition"
+                    : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-500 hover:text-gray-800 transition";
+            });
+
+            const container = document.getElementById('summaryList');
+            container.innerHTML = '';
+            let filtered = userHistory;
+            if (mode === 'wrong') filtered = userHistory.filter(h => !h.isCorrect);
+            if (mode === 'correct') filtered = userHistory.filter(h => h.isCorrect);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-gray-400 text-sm font-medium">Không có câu hỏi nào trong mục này.</div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-2xl border-l-4 ${item.isCorrect ? 'bg-emerald-50/60 border-emerald-500 border border-emerald-100 border-l-emerald-500' : 'bg-rose-50/60 border-rose-500 border border-rose-100 border-l-rose-500'}`;
+                div.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider ${item.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                            Câu gốc #${item.q.id} • ${item.isCorrect ? 'Đúng' : 'Sai'} (${item.timeTaken}s)
+                        </span>
+                        <span class="text-xs font-bold ${item.points > 0 ? 'text-emerald-600' : 'text-gray-400'}">+${item.points} điểm</span>
+                    </div>
+                    <p class="font-semibold text-gray-900 text-sm mb-2 whitespace-pre-line">${item.q.question}</p>
+                    <div class="space-y-1 text-xs sm:text-sm">
+                        ${!item.isCorrect ? `<div class="text-rose-700"><span class="font-bold">Bạn chọn/nhập:</span> ${item.chosenSummary}</div>` : ''}
+                        <div class="text-emerald-700"><span class="font-bold">Đáp án chuẩn:</span> ${item.correctSummary}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        /* =========================================================================
+           KEYBOARD SHORTCUTS
+           ========================================================================= */
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('quizScreen').classList.contains('hidden')) return;
+            if (document.activeElement.tagName === 'INPUT') return;
+
+            const key = e.key.toLowerCase();
+            if (selectedPart === 'mcq' && !isAnswered) {
+                if (key === '1' || key === 'a') selectMcqOption(0);
+                else if (key === '2' || key === 'b') selectMcqOption(1);
+                else if (key === '3' || key === 'c') selectMcqOption(2);
+                else if (key === '4' || key === 'd') selectMcqOption(3);
+            } else if (isAnswered && (key === 'enter' || key === ' ')) {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
